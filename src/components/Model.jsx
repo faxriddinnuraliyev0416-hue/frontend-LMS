@@ -10,7 +10,7 @@ function Modal({ IsOpen, onClose, title, children }) {
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xl rounded-2xl bg-white shadow-2xl transition-all duration-300 ease-out motion-safe:animate-[modalContentIn_320ms_cubic-bezier(0.16,1,0.3,1)]"
+                className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl transition-all duration-300 ease-out motion-safe:animate-[modalContentIn_320ms_cubic-bezier(0.16,1,0.3,1)]"
             >
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
@@ -23,7 +23,7 @@ function Modal({ IsOpen, onClose, title, children }) {
                     </button>
                 </div>
                 {/* Body */}
-                <div className="p-6">{children}</div>
+                <div className="px-6 py-5">{children}</div>
             </div>
         </div>
 

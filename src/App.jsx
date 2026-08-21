@@ -12,6 +12,7 @@ import Settings from './pages/dashboard/Settings'
 import Profile from './pages/dashboard/Profile'
 import ProtectedRoute from './components/ProtectedRoute'
 import UsersPage from './pages/dashboard/UserPage'
+import Praducts from './pages/dashboard/Praducts'
 
 const App = () => {
   return (
@@ -37,6 +38,8 @@ const App = () => {
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
           <Route path ="users" element={<UsersPage/>}/>
+          <Route path ="praducts" element={<Praducts/>}/>
+
         </Route>
         <Route path ="*" element={<p>Not Found 404</p>}/>
       </Routes>

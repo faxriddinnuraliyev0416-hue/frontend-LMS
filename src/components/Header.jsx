@@ -5,9 +5,27 @@ import Dropdown from "./dashboard/DropDown";
 import { Link } from "react-router-dom";
 
 function Header() {
+
+
+// const { data: profile, isLoading, error, isError } = useQuery({
+//     queryKey: ["profile"],
+//     queryFn: () =>  api.get("/auth/profile").then((res) => res.data), 
+// });
+
+
+
+
+
+
+
   const { user, loading, logOut } = useAuth();
   const [open, setOpen] = useState(false);
   const anchorRef = useRef(null);
+
+
+if (loading) return <p>Yuklanmoqda...</p>
+// if (isError) return <p>Xatolik: {error.message}</p>
+  
 
   return (
     <header className="flex items-center justify-between px-6 py-4 bg-white shadow">
@@ -26,6 +44,20 @@ function Header() {
         <Bell className="cursor-pointer" />
 
         <div className="relative">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           <div
             ref={anchorRef}
             onClick={() => setOpen(!open)}
@@ -51,6 +83,15 @@ function Header() {
 
             {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </div>
+
+
+
+
+
+
+
+
+
 
           <Dropdown open={open} onClose={() => setOpen(false)} anchorRef={anchorRef}>
             <div className="space-y-1">   {/* w-56 olib tashlandi */}

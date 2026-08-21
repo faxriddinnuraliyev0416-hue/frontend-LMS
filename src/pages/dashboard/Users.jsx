@@ -1,13 +1,29 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import Modal from "../../components/Model";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../../api/api";
 
 const Users = () => {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+
+
+
+
+  const { data: users, isLoading, error, isError} = useQuery({
+  queryKey: ["users"],
+  queryFn: () => api.get("/users?").then((res) => res.data),
+});
+
+if (isLoading) return <p>Yuklanmoqda...</p>
+if (isError) return <p>Xatolik: {error.message}</p>
+
+
+
+
+
+  
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -16,21 +32,7 @@ const Users = () => {
     avatar: "https://i.pravatar.cc/150",
   });
 
-  const getUsers = async () => {
-    try {
-      setLoading(true);
-      const response = await axios("https://api.escuelajs.co/api/v1/users?");
-      setUsers(response.data);
-    } catch (error) {
-      console.log(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getUsers();
-  }, []);
+  
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -60,14 +62,7 @@ const Users = () => {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-75 items-center justify-center">
-        <p className="text-gray-500">Yuklanmoqda...</p>
-      </div>
-    );
-  }
-
+ 
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -136,23 +131,23 @@ const Users = () => {
       </Modal>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {users.map((item) => (
+        {users.map((items) => (
           <div
-            key={item.id}
+            key={items.id}
             className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-100 transition hover:shadow-md"
           >
             <img
-              src={item.avatar}
-              alt={item.name}
+              src={items.avatar}
+              alt={items.name}
               className="h-14 w-14 shrink-0 rounded-full object-cover"
               onError={(e) => {
                 e.target.src = "https://i.pravatar.cc/100";
               }}
             />
             <div>
-              <p className="text-base font-semibold text-slate-800">{item.name}</p>
+              <p className="text-base font-semibold text-slate-800">{items.name}</p>
               <span className="mt-1 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
-                {item.role}
+                {items.role}
               </span>
             </div>
           </div>
