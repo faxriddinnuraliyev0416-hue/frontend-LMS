@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Pencil,
   Trash2,
@@ -7,46 +7,66 @@ import {
   ShieldCheck,
   Image,
   Save,
+  LockKeyhole,
+  X,
 } from "lucide-react";
 import Modal from "../../Model";
+import { useUpdateUser, useDeleteUser } from "../../../hook/UseUserMutations";
 
-function UserRow({ user, setUsers }) {
+const roleStyles = {
+  admin: "bg-blue-100 text-blue-700",
+  customer: "bg-orange-100 text-orange-700",
+};
+
+function formatDate(isoString) {
+  if (!isoString) return "—";
+  try {
+    return new Date(isoString).toLocaleDateString("uz-UZ", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return "—";
+  }
+}
+
+function UserRow({ user }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const updateUser = useUpdateUser();
+  const deleteUser = useDeleteUser();
+
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  const [password, setPassword] = useState(user.password || "");
   const [role, setRole] = useState(user.role);
-  const [status, setStatus] = useState(user.status);
   const [avatar, setAvatar] = useState(user.avatar);
 
-  const roleStyles = {
-    Administrator: "bg-blue-100 text-blue-700",
-    Mentor: "bg-purple-100 text-purple-700",
-    Student: "bg-orange-100 text-orange-700",
-    "Support Teacher": "bg-cyan-100 text-cyan-700",
-  };
-
-  const statusStyles = {
-    Active: "bg-green-100 text-green-700",
-    Inactive: "bg-gray-100 text-gray-600",
-    Blocked: "bg-red-100 text-red-700",
-  };
+  // Modal ochilganda formani joriy ma'lumotlar bilan yangilaymiz
+  useEffect(() => {
+    if (editOpen) {
+      setName(user.name);
+      setEmail(user.email);
+      setPassword(user.password || "");
+      setRole(user.role);
+      setAvatar(user.avatar);
+    }
+  }, [editOpen, user]);
 
   function handleDelete() {
-    setUsers((prev) => prev.filter((u) => u.id !== user.id));
-    setDeleteOpen(false);
+    deleteUser.mutate(user.id, {
+      onSuccess: () => setDeleteOpen(false),
+    });
   }
 
   function handleEditSubmit(e) {
     e.preventDefault();
-
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === user.id ? { ...u, name, email, role, status, avatar } : u
-      )
+    updateUser.mutate(
+      { id: user.id, data: { name, email, password, role, avatar } },
+      { onSuccess: () => setEditOpen(false) }
     );
-
-    setEditOpen(false);
   }
 
   return (
@@ -54,35 +74,24 @@ function UserRow({ user, setUsers }) {
       <tr className="border-b border-slate-100 transition hover:bg-slate-50">
         <td className="px-6 py-5">
           <div className="flex items-center gap-4">
-            <div className="relative flex-shrink-0">
-              <img
-                src={user.avatar}
-                alt={user.name}
-                className="h-12 w-12 rounded-full object-cover ring-2 ring-white"
-                onError={(e) => {
-                  e.target.src = "https://i.pravatar.cc/100";
-                }}
-              />
-
-              {user.status === "Active" && (
-                <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500" />
-              )}
-            </div>
-
+            <img
+              src={user.avatar}
+              alt={user.name}
+              className="h-12 w-12 flex-shrink-0 rounded-full object-cover ring-2 ring-white"
+              onError={(e) => {
+                e.target.src = "https://i.pravatar.cc/100";
+              }}
+            />
             <div className="min-w-0">
-              <h3 className="truncate font-semibold text-slate-800">
-                {user.name}
-              </h3>
-              <p className="mt-0.5 truncate text-sm text-slate-500">
-                {user.email}
-              </p>
+              <h3 className="truncate font-semibold text-slate-800">{user.name}</h3>
+              <p className="mt-0.5 truncate text-sm text-slate-500">{user.email}</p>
             </div>
           </div>
         </td>
 
         <td className="px-6 py-5">
           <span
-            className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+            className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium capitalize whitespace-nowrap ${
               roleStyles[user.role] || "bg-slate-100 text-slate-600"
             }`}
           >
@@ -90,18 +99,8 @@ function UserRow({ user, setUsers }) {
           </span>
         </td>
 
-        <td className="px-6 py-5">
-          <span
-            className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-              statusStyles[user.status] || "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {user.status}
-          </span>
-        </td>
-
         <td className="px-6 py-5 text-sm whitespace-nowrap text-slate-600">
-          {user.joined}
+          {formatDate(user.creationAt)}
         </td>
 
         <td className="px-6 py-5">
@@ -123,23 +122,12 @@ function UserRow({ user, setUsers }) {
         </td>
       </tr>
 
-
-
-      <Modal
-        IsOpen={editOpen}
-        onClose={() => setEditOpen(false)}
-        title="Edit User"
-      >
+      <Modal IsOpen={editOpen} onClose={() => setEditOpen(false)} title="Edit User">
         <form onSubmit={handleEditSubmit} className="grid gap-5 p-6 md:grid-cols-2">
           <label className="space-y-2">
-            <span className="text-sm font-semibold text-slate-700">
-              Full name
-            </span>
+            <span className="text-sm font-semibold text-slate-700">Full name</span>
             <div className="relative">
-              <User
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <User size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={name}
@@ -151,14 +139,9 @@ function UserRow({ user, setUsers }) {
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-semibold text-slate-700">
-              Email
-            </span>
+            <span className="text-sm font-semibold text-slate-700">Email</span>
             <div className="relative">
-              <Mail
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <Mail size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="email"
                 value={email}
@@ -170,51 +153,38 @@ function UserRow({ user, setUsers }) {
           </label>
 
           <label className="space-y-2">
+            <span className="text-sm font-semibold text-slate-700">Password</span>
+            <div className="relative">
+              <LockKeyhole size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 outline-none focus:border-blue-500"
+              />
+            </div>
+          </label>
+
+          <label className="space-y-2">
             <span className="text-sm font-semibold text-slate-700">Role</span>
             <div className="relative">
-              <ShieldCheck
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <ShieldCheck size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-12 pr-4 outline-none focus:border-blue-500"
               >
-                <option value="Administrator">Administrator</option>
-                <option value="Mentor">Mentor</option>
-                <option value="Student">Student</option>
-                <option value="Support Teacher">Support Teacher</option>
-              </select>
-            </div>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-sm font-semibold text-slate-700">
-              Status
-            </span>
-            <div className="relative">
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-blue-500"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Blocked">Blocked</option>
+                <option value="customer">Customer</option>
+                <option value="admin">Admin</option>
               </select>
             </div>
           </label>
 
           <label className="space-y-2 md:col-span-2">
-            <span className="text-sm font-semibold text-slate-700">
-              Avatar URL
-            </span>
+            <span className="text-sm font-semibold text-slate-700">Avatar URL</span>
             <div className="relative">
-              <Image
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <Image size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="url"
                 value={avatar}
@@ -222,46 +192,60 @@ function UserRow({ user, setUsers }) {
                 className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 outline-none focus:border-blue-500"
               />
             </div>
+            {avatar && (
+              <img
+                src={avatar}
+                alt="preview"
+                className="mt-2 h-12 w-12 rounded-full border border-slate-200 object-cover"
+                onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+              />
+            )}
           </label>
 
-          <div className="flex justify-end border-t border-slate-100 pt-5 md:col-span-2">
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-end md:col-span-2">
+            <button
+              type="button"
+              onClick={() => setEditOpen(false)}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X size={18} />
+              Bekor qilish
+            </button>
             <button
               type="submit"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 font-semibold text-white transition-colors duration-150 hover:bg-blue-700"
+              disabled={updateUser.isPending}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 font-semibold text-white transition-colors duration-150 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save size={19} />
-              Save changes
+              {updateUser.isPending ? "Saqlanmoqda..." : "Save changes"}
             </button>
           </div>
         </form>
       </Modal>
 
- <Modal
-  IsOpen={deleteOpen}
-  onClose={() => setDeleteOpen(false)}
-  title="Delete User"
->
-  <div className="p-6">
-    <p className="font-semibold text-slate-800">
-      {user.name}ni o'chirishga aminmisiz?
-    </p>
+      <Modal IsOpen={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete User">
+        <div className="p-6">
+          <p className="font-semibold text-slate-800">
+            {user.name}ni o'chirishga aminmisiz?
+          </p>
 
-    <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
-      <button
-        onClick={() => setDeleteOpen(false)}
-        className="rounded-xl border border-slate-200 px-5 py-2.5 font-medium text-slate-600 transition hover:bg-slate-50"
-      >
-        Bekor qilish
-      </button>
-      <button
-        onClick={handleDelete}
-        className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white transition hover:bg-red-700"
-      >
-        Ha, o'chirish
-      </button>
-    </div>
-  </div>
-</Modal>
+          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <button
+              onClick={() => setDeleteOpen(false)}
+              className="rounded-xl border border-slate-200 px-5 py-2.5 font-medium text-slate-600 transition hover:bg-slate-50"
+            >
+              Bekor qilish
+            </button>
+            <button
+              onClick={handleDelete}
+              disabled={deleteUser.isPending}
+              className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {deleteUser.isPending ? "O'chirilmoqda..." : "Ha, o'chirish"}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 }

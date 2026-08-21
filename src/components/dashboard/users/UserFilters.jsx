@@ -1,25 +1,15 @@
 import { Search } from "lucide-react";
 
-function UserFilters({
-  search,
-  setSearch,
-  role,
-  setRole,
-  status,
-  setStatus,
-  onReset,
-}) {
+function UserFilters({ search, setSearch, role, setRole, onReset }) {
   return (
     <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-4">
         {/* Search */}
-
-        <div className="relative flex-1 min-w-[250px]">
+        <div className="relative min-w-[250px] flex-1">
           <Search
             size={18}
             className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
           />
-
           <input
             type="text"
             placeholder="Search users..."
@@ -30,28 +20,14 @@ function UserFilters({
         </div>
 
         {/* Role */}
-
         <select
           value={role}
           onChange={(e) => setRole(e.target.value)}
           className="rounded-xl border border-slate-200 px-4 py-3 outline-none"
         >
           <option value="All">All Roles</option>
-          <option value="Administrator">Administrator</option>
-          <option value="Mentor">Mentor</option>
-          <option value="Student">Student</option>
-        </select>
-
-        {/* Status */}
-
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-slate-200 px-4 py-3 outline-none"
-        >
-          <option value="All">All Status</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
+          <option value="admin">Admin</option>
+          <option value="customer">Customer</option>
         </select>
 
         <button

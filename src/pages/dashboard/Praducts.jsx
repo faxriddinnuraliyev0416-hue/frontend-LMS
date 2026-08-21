@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, ImageOff, Package, Tag } from 'lucide-react';
+import { ArrowUpRight, ImageOff, Package, Tag, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../api/api';
 import ProductHeader from './PraductHeader';
+import EditProductModal from './EditProductModal';
+import DeleteConfirmModal from './DeleteConfirmModal';
 
 const fallbackImage = 'https://placehold.co/800x600/f1f5f9/64748b?text=No+image';
 
-function ProductCard({ product }) {
+function ProductCard({ product, onEdit, onDelete }) {
   const imageUrl = Array.isArray(product.images) ? product.images[0] : product.images;
 
   return (
@@ -24,6 +27,7 @@ function ProductCard({ product }) {
         <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-700 backdrop-blur">
           <Tag size={13} /> Product
         </span>
+
         <button
           type="button"
           aria-label={`Open ${product.title}`}
@@ -49,12 +53,26 @@ function ProductCard({ product }) {
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
             Category {product.category?.id || product.categoryId || 'N/A'}
           </span>
-          <button
-            type="button"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-600"
-          >
-            Buy now
-          </button>
+
+          {/* Buy now o'rniga: Edit / Delete tugmalari — doimiy ko'rinadi */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onEdit(product)}
+              aria-label={`Edit ${product.title}`}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+            >
+              <Pencil size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(product)}
+              aria-label={`Delete ${product.title}`}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -63,10 +81,16 @@ function ProductCard({ product }) {
 
 
 const Praducts = () => {
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [deletingProduct, setDeletingProduct] = useState(null);
 
   const { data: praducts, isLoading, error, isError } = useQuery({
     queryKey: ["praducts"],
-    queryFn: () => api.get("/products?limit=44&offset=44").then((res) => res.data),
+    queryFn: () =>
+      api
+        .get("/products", { params: { limit: 20, offset: 0 } })
+        .then((res) => res.data),
+    refetchOnWindowFocus: false,
   });
 
 
@@ -110,12 +134,20 @@ const Praducts = () => {
 
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {praducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              onEdit={setEditingProduct}
+              onDelete={setDeletingProduct}
+            />
           ))}
         </div>
 
       </div>
 
+      {/* Modallar — faqat editingProduct / deletingProduct tanlanganda ochiladi */}
+      <EditProductModal product={editingProduct} onClose={() => setEditingProduct(null)} />
+      <DeleteConfirmModal product={deletingProduct} onClose={() => setDeletingProduct(null)} />
 
     </>
   )

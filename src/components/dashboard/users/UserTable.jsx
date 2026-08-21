@@ -1,6 +1,6 @@
 import UserRow from "./UserRow";
 
-function UserTable({ users, setUsers }) {
+function UserTable({ users }) {
   if (users.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-12">
@@ -19,7 +19,6 @@ function UserTable({ users, setUsers }) {
           <tr className="text-left text-sm text-slate-600">
             <th className="px-6 py-4 font-medium">User</th>
             <th className="px-6 py-4 font-medium">Role</th>
-            <th className="px-6 py-4 font-medium">Status</th>
             <th className="px-6 py-4 font-medium">Joined</th>
             <th className="px-6 py-4 font-medium">Actions</th>
           </tr>
@@ -27,7 +26,7 @@ function UserTable({ users, setUsers }) {
 
         <tbody>
           {users.map((user) => (
-            <UserRow key={user.id} user={user} setUsers={setUsers} />
+            <UserRow key={user.id} user={user} />
           ))}
         </tbody>
       </table>
